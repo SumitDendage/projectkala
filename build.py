@@ -5,7 +5,10 @@
    markup and scripts) wrapped into a full page with SEO / social meta.
 2. site/admin/: the React admin dashboard (admin/, built with Vite).
 
-The backend (server/) needs no build: `npm start` runs it and serves site/.
+3. site/config.js: where the backend lives (copied from src/config.js).
+
+Upload the contents of site/ to any web host (Hostinger public_html). The backend is the Supabase
+Edge Function in supabase/functions/hg.
 
 Usage:  python3 build.py        (needs Node.js 18+ for step 2)
 """
@@ -71,6 +74,9 @@ def main() -> None:
     # The live site serves its own fonts (fonts/, SIL Open Font License) instead of Google Fonts.
     html = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\n?', '', html)
     html = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]+">', FONT_FACES, html, count=1)
+    # The backend's address (window.HG_API) loads before the page's own script.
+    html = html.replace("</head>", '<script src="config.js"></script>\n</head>', 1)
+    shutil.copyfile(ROOT / "src" / "config.js", OUT.parent / "config.js")
     # Files from the old Firebase setup are no longer part of the site.
     for old in ("admin.html", "firebase-config.js"):
         (OUT.parent / old).unlink(missing_ok=True)

@@ -754,6 +754,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <a class="skip" href="#consultant">Skip to the consultant</a>
@@ -1484,7 +1485,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
     return api;
   })();
 
-  /* ---------- Backend: Node.js + Express at /api/v1 (the page never waits for it) ----------
+  /* ---------- Backend: the Supabase Edge Function in window.HG_API (config.js; the page never waits for it) ----------
      One call per page load records the visit and says who is signed in. If the backend can't be
      reached, the site runs as before: no accounts, no saving. */
   const toast = (() => {
@@ -1552,21 +1553,36 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
     return { call, start, claude: true };
   }
   const api = IN_CLAUDE ? claudeBackend() : (() => {
-    const BASE = window.HIDDEN_GEMS_API || '/api/v1';
+    // The site and the API live on different domains, so there are no cookies: the sign-in token and an
+    // anonymous browser id are kept in localStorage (shared with /admin) and sent with every request.
+    const BASE = (window.HG_API || '') + '/v1';
     const fail = (code, status) => Object.assign(new Error(code), { code, status });
+    const keep = (k, v) => {
+      try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage blocked */ }
+      return null;
+    };
+    const newId = () => (crypto.randomUUID ? crypto.randomUUID()
+      : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+    let visitor = keep('hg-vid');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitor || '')) { visitor = newId(); keep('hg-vid', visitor); }
+    let token = keep('hg-token');
+    const setToken = t => { token = t; keep('hg-token', t); };
     async function call(path, { method = 'GET', body } = {}) {
+      if (!window.HG_API) throw fail('not_configured', 0);
+      const headers = { 'X-HG-Visitor': visitor };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
       let res;
       try {
-        res = await fetch(BASE + path, {
-          method, credentials: 'same-origin',
-          headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-          body: body === undefined ? undefined : JSON.stringify(body)
-        });
+        res = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
       } catch (e) { throw fail('network', 0); }
+      if (path === '/auth/signout') setToken(null);
       if (res.status === 204) return null;
       let data = null;
       try { data = await res.json(); } catch (e) { /* not JSON */ }
       if (!res.ok) throw Object.assign(fail((data && data.error) || 'server_error', res.status), { left: data && data.attemptsLeft });
+      if (data && typeof data.token === 'string') setToken(data.token);
+      else if (path === '/visit' && data && !data.user && token) setToken(null); // signed out elsewhere or expired
       return data;
     }
     // state: 'ready' (everything works), 'setup' (backend up, database not connected yet) or 'off'.
@@ -2392,11 +2408,11 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
     cal.addEventListener('click', e => { const b = e.target.closest('.cal-m'); if (b) chat.askFromPage(`Where should I go in ${b.dataset.month}? Suggest one hidden place in India and explain why that month suits it.`); });
   })();
 
-  /* ---------- Chat (streams the AI SDK UI-message protocol from /api/chat) ---------- */
+  /* ---------- Chat (streams the AI SDK UI-message protocol from the backend's /chat) ---------- */
   /* ---------- Pictures and maps for the places the consultant suggests ----------
      The consultant ends an answer with a ```places block (JSON: name, state, lat, lon, wiki). The block is
      hidden from the text and shown as a photo, a map and directions for each place: photos from this site
-     for the places in the ring, otherwise from Wikipedia (through /api/place-info); maps from OpenStreetMap. */
+     for the places in the ring, otherwise from Wikipedia (through the backend's /place-info); maps from OpenStreetMap. */
   const placeViews = (() => {
     const FENCE = '```places';
     const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2432,7 +2448,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
       if (!known.has(key)) {
         known.set(key, (async () => {
           if (api.claude) return null; // the Claude version has no server of its own to ask
-          const res = await fetch('/api/place-info?' + new URLSearchParams({ title: p.wiki, q }));
+          const res = await fetch((window.HG_API || '') + '/place-info?' + new URLSearchParams({ title: p.wiki, q }));
           return res.ok ? res.json() : null;
         })().catch(() => null));
       }
@@ -2511,7 +2527,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
   })();
 
   const chat = (() => {
-    const API = window.HIDDEN_GEMS_CHAT_API || '/api/chat';
+    const API = (window.HG_API || '') + '/chat';
     const log = $('#chatLog'), inner = $('#chatInner'), empty = $('#chatEmpty'), form = $('#chatForm'), input = $('#chatInput');
     const sendBtn = $('#sendBtn'), stopBtn = $('#stopBtn'), resetBtn = $('#newChat'), status = $('#chatStatus'), statusWrap = $('#chatStatusWrap');
     const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -2634,7 +2650,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
       msgs[0] = { role: 'user', content: brief + '\n\nThe visitor asks: ' + msgs[0].content };
       return msgs;
     }
-    // Save one finished question and its answer to this visitor's chat (backend: /api/v1/chats).
+    // Save one finished question and its answer to this visitor's chat (backend: /v1/chats).
     async function persist(q, a) {
       if (!q || q.role !== 'user' || !a || !a.text) return;
       if (!saving_on((await api.start()).state)) return;
@@ -2703,7 +2719,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
     return { ask, askFromPage, openHistory };
   })();
 
-  /* ---------- Trip enquiry form (backend: /api/v1/enquiries) ---------- */
+  /* ---------- Trip enquiry form (backend: /v1/enquiries) ---------- */
   (function enquiry() {
     const form = $('#enquiry');
     // Shown once the backend can take enquiries.

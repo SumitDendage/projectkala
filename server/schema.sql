@@ -209,6 +209,17 @@ create table if not exists hg.season_alerts (
 );
 create index if not exists season_alerts_place_idx on hg.season_alerts (place_slug) where confirmed_at is not null and stopped_at is null;
 
+-- ---------- Settings the backend keeps for itself ----------
+-- cron_token: a random value that Supabase Cron sends with the hourly reminder run, so nobody else can
+-- start it. Made once, from two random UUIDs (strong randomness built into Postgres).
+create table if not exists hg.app_settings (
+  key    text primary key,
+  value  text not null
+);
+insert into hg.app_settings (key, value)
+values ('cron_token', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
+on conflict (key) do nothing;
+
 -- ---------- The backend's own login (created separately, once) ----------
 -- The live backend connects as role "hg_app" through Supabase's transaction pooler
 -- (user hg_app.<project-ref>, port 6543). It can use only the tables in this schema:
@@ -228,7 +239,7 @@ create index if not exists season_alerts_place_idx on hg.season_alerts (place_sl
 do $$
 declare t text;
 begin
-  foreach t in array array['users','sessions','tokens','auth_attempts','visitors','visits','chats','chat_messages','place_events','saved_places','enquiries','finder_runs','gems','gem_votes','season_alerts'] loop
+  foreach t in array array['users','sessions','tokens','auth_attempts','visitors','visits','chats','chat_messages','place_events','saved_places','enquiries','finder_runs','gems','gem_votes','season_alerts','app_settings'] loop
     execute format('alter table hg.%I enable row level security', t);
     -- The backend's login (hg_app, see above) may use every table, including ones added later.
     if exists (select 1 from pg_roles where rolname = 'hg_app') then

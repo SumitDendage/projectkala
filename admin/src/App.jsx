@@ -91,7 +91,7 @@ function NotAdmin({ me, onRecheck, onSignOut }) {
   return (
     <section className="gate">
       <h1>Not an <em>admin</em></h1>
-      <p><strong>{me.email}</strong> isn’t an admin. Add it to <code>ADMIN_EMAILS</code> in your Node.js app’s environment variables on Hostinger, restart the app, then sign in.</p>
+      <p><strong>{me.email}</strong> isn’t an admin. Add it to <code>ADMIN_EMAILS</code> in Supabase → Edge Functions → Secrets, then sign in again.</p>
       <div className="gate-row"><button className="btn primary" type="button" onClick={onSignOut}>Use another account</button></div>
     </section>
   );
@@ -100,7 +100,7 @@ function NotAdmin({ me, onRecheck, onSignOut }) {
 const Setup = () => (
   <section className="gate">
     <h1>Almost <em>ready</em></h1>
-    <p>The backend is running, but its database isn’t connected yet. In Hostinger, open your Node.js app’s environment variables and add <code>DATABASE_URL</code> (from Supabase → Connect → Transaction pooler), then deploy again.</p>
+    <p>The backend is running, but it can’t reach its database yet. Check the <code>hg</code> function in Supabase → Edge Functions, and that the tables from <code>supabase/schema.sql</code> exist.</p>
   </section>
 );
 
