@@ -4,7 +4,6 @@
 1. site/index.html: src/page.html (a body fragment: title, meta and <style> first, then
    markup and scripts) wrapped into a full page with SEO / social meta.
 2. site/admin/: the React admin dashboard (admin/, built with Vite).
-
 3. site/config.js: where the backend lives (copied from src/config.js).
 
 Upload the contents of site/ to any web host (Hostinger public_html). The backend is the Supabase

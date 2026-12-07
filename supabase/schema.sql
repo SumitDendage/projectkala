@@ -1,6 +1,6 @@
 -- Database for India's Hidden Gems: accounts, visitors and what they look at and ask.
 -- Everything lives in a private schema "hg" that the Supabase Data API does not expose;
--- only the Node.js + Express backend (server/) reads and writes it.
+-- only the backend (the Supabase Edge Function in supabase/functions/hg) reads and writes it.
 -- Safe to run more than once.
 
 create schema if not exists hg;
@@ -17,7 +17,7 @@ create table if not exists hg.users (
   password_changed_at timestamptz
 );
 
--- Signed-in browsers. Only a SHA-256 of the cookie token is stored.
+-- Signed-in browsers. Only a SHA-256 of the sign-in token (kept by the page, sent as a header) is stored.
 create table if not exists hg.sessions (
   token_hash  text primary key,
   user_id     uuid not null references hg.users(id) on delete cascade,
@@ -51,7 +51,7 @@ create table if not exists hg.auth_attempts (
 create index if not exists auth_attempts_key_idx on hg.auth_attempts (key, created_at desc);
 
 -- ---------- Visitors ----------
--- One row per browser (an anonymous id in a cookie). Linked to an account once they sign in.
+-- One row per browser (an anonymous id the page keeps). Linked to an account once they sign in.
 create table if not exists hg.visitors (
   id          uuid primary key,
   user_id     uuid references hg.users(id) on delete set null,
@@ -232,21 +232,17 @@ insert into hg.app_settings (key, value)
 values ('cron_token', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
 on conflict (key) do nothing;
 
--- ---------- The backend's own login (created separately, once) ----------
--- The live backend connects as role "hg_app" through Supabase's transaction pooler
--- (user hg_app.<project-ref>, port 6543). It can use only the tables in this schema:
---   create role hg_app login connection limit 30 password '<a long random password>';
+-- ---------- How the backend connects ----------
+-- The live function connects with SUPABASE_DB_URL, which Supabase gives every Edge Function; no password
+-- to set or keep. The tests use a separate login, "hg_app", that can use only these tables; if that role
+-- exists, the block below grants it each table (made once with):
+--   create role hg_app login password '<a long random password>';
 --   alter role hg_app set search_path = hg, public;
---   alter role hg_app set statement_timeout = '8s';
 --   grant usage on schema hg to hg_app;
---   grant select, insert, update, delete on all tables in schema hg to hg_app;
---   grant usage, select on all sequences in schema hg to hg_app;
---   and, on every table: create policy hg_app_all on hg.<table> for all to hg_app using (true) with check (true);
--- Its password lives only in the DATABASE_URL setting on the host (Hostinger).
 
 -- ---------- Lock it down ----------
--- Row level security with no policies: even if this schema were ever exposed through the
--- Supabase Data API, the public keys could read nothing. The backend connects as the
+-- Row level security with no policy for the public keys: even if this schema were ever exposed through the
+-- Supabase Data API, the public keys could read nothing. The live function connects as the
 -- table owner, which is not affected.
 do $$
 declare t text;

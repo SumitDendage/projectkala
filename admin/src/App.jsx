@@ -133,7 +133,7 @@ export default function App() {
 
   const go = id => { if (location.hash !== '#' + id) location.hash = id; setTab(id); window.scrollTo(0, 0); };
   async function signOut() {
-    try { await api('/auth/signout', { method: 'POST' }); } catch (e) { /* the cookie expires anyway */ }
+    try { await api('/auth/signout', { method: 'POST' }); } catch (e) { /* the token is forgotten here anyway */ }
     setMe(null); setStatus(null);
   }
   const closeVisitor = useCallback(() => setVisitor(null), []);

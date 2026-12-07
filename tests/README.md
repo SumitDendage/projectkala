@@ -4,7 +4,7 @@ Everything runs on one machine, the way it runs live: the site (`site/`, as on H
 the backend (the Supabase function in `supabase/functions/hg`, run with Deno) on another.
 
 Needs: Node.js 18+, Python 3, Playwright with Chromium (`npm i -g playwright && npx playwright install chromium`),
-and a throwaway local Postgres with `server/schema.sql` applied and a login `hg_app` (password `local-test-only`).
+and a throwaway local Postgres with `supabase/schema.sql` applied and a login `hg_app` (password `local-test-only`).
 
 ```bash
 tests/start-local.sh        # backend :8790, site :8787, stand-ins for Claude (:9911) and Wikipedia (:9912)

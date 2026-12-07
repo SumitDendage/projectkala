@@ -2280,7 +2280,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); btn.focus(); } });
     $('#accountSignOut').addEventListener('click', async () => {
       openMenu(false);
-      try { await api.call('/auth/signout', { method: 'POST' }); } catch (e) { /* the cookie expires anyway */ }
+      try { await api.call('/auth/signout', { method: 'POST' }); } catch (e) { /* the token is forgotten here anyway */ }
       render(null); toast('Signed out.');
     });
     $('#accountChats').addEventListener('click', () => { openMenu(false); scrollToChat(); chat.openHistory(true); });
