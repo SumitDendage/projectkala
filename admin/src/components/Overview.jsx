@@ -23,7 +23,7 @@ export default function Overview({ status, onOpenTab }) {
         <StatTile label="Visitors" value={c.visitors} sub={`${n(c.visitors_7d)} in the last 7 days`} />
         <StatTile label="Visits, last 24 hours" value={c.visits_24h} />
         <StatTile label="Accounts" value={c.accounts} sub={`${n(c.verified)} confirmed · ${n(c.accounts_7d)} new this week`} />
-        <StatTile label="Questions asked" value={c.questions} sub={`${n(c.questions_7d)} in the last 7 days`} />
+        <StatTile label="Questions asked" value={c.questions} sub={`${n(c.questions_7d)} in the last 7 days · ${n(c.map_searches)} map searches`} />
         <StatTile label="Places saved" value={c.saved} />
         <StatTile label="New enquiries" value={c.new_enquiries} sub={c.new_enquiries ? 'Waiting for a reply' : 'All answered'} />
         <StatTile label="Gem Finder used" value={c.finder_runs} sub={`${n(c.finder_7d)} in the last 7 days`} />

@@ -33,6 +33,18 @@ router.post('/finder', ah(async (req, res) => {
   res.status(204).end();
 }));
 
+/* ---------- Map: what people search ---------- */
+router.post('/map-search', ah(async (req, res) => {
+  const b = req.body || {};
+  const q = text(b.q, 120).replace(/\s+/g, ' ');
+  if (q.length < 2) return fail(res, 400, 'bad_request');
+  const vid = await v.ensureVisitor(req, res);
+  if (await sec.limited([['map-visitor', vid, 120, 60]])) return fail(res, 429, 'too_many');
+  await db.query(`insert into hg.map_searches (visitor_id, user_id, query, source) values ($1, $2, $3, $4)`,
+    [vid, uid(req), q, b.source === 'pick' ? 'pick' : 'search']);
+  res.status(204).end();
+}));
+
 /* ---------- Traveller gems ---------- */
 const gemOut = r => ({
   id: r.id, place: r.place, state: r.state, story: r.story, bestMonths: r.best_months,

@@ -168,3 +168,33 @@ export function Reminders() {
     </div>
   );
 }
+
+/* ---------- Map searches: places people look up on the map (shown in the Questions tab) ---------- */
+export function MapSearches({ onOpenVisitor }) {
+  const { data, error, reload } = useApi('/admin/map-searches');
+  if (!data) return error ? <Failed error={error} onRetry={reload} /> : null;
+  const c = data.counts;
+  return (
+    <div className="grid two" style={{ marginBottom: 16 }}>
+      <Card title="Searched on the map" aside={`${n(c.searches)} ${c.searches === 1 ? 'search' : 'searches'} · ${n(c.searches_7d)} this week · ${n(c.people)} ${c.people === 1 ? 'person' : 'people'}`}>
+        <HBars rows={data.top} empty="Nobody has searched the map yet." />
+      </Card>
+      <Card title="Latest map searches" flush>
+        {data.recent.length ? (
+          <ul className="qlist">
+            {data.recent.slice(0, 12).map((r, i) => (
+              <li className="q" key={i}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                  <strong>{r.query}</strong>
+                  <span className={'pill ' + (r.source === 'pick' ? 'muted' : 'accent')}>{r.source === 'pick' ? 'Picked' : 'Searched'}</span>
+                </div>
+                <div className="q-meta"><span>{ago(r.created_at)}</span><span>{place(r.city, r.country)}</span>{r.user_name && <span>{r.user_name}</span>}
+                  <button className="link" type="button" style={{ fontSize: 12.5 }} onClick={() => onOpenVisitor(r.visitor_id)}>Visitor</button></div>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="empty">No map searches yet.</p>}
+      </Card>
+    </div>
+  );
+}

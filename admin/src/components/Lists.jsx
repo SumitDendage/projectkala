@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, errorText } from '../api.js';
 import { Card, Empty, Failed, HBars, Pager, Search, useApi } from './ui.jsx';
 import { ago, date, dateTime, device, n, place, placeName, placeState, plain } from '../format.js';
-import { Reminders } from './Features.jsx';
+import { MapSearches, Reminders } from './Features.jsx';
 
 const query = (params) => {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v != null && v !== false));
@@ -99,9 +99,10 @@ export function Questions({ onOpenChat, onOpenVisitor }) {
   return (
     <div>
       <div className="head">
-        <div><h2>Questions</h2><p>What visitors searched for: every question asked to the AI consultant, newest first, with the start of its answer.</p></div>
+        <div><h2>Questions</h2><p>What visitors searched for: places looked up on the map, and every question asked to the AI consultant, newest first, with the start of its answer.</p></div>
         <Search value={search} onChange={v => { setSearch(v); setPage(1); }} label="Search questions" />
       </div>
+      <MapSearches onOpenVisitor={onOpenVisitor} />
       <Card flush>
         {!data ? (error ? <Failed error={error} onRetry={reload} /> : <Empty>Loading…</Empty>) : data.rows.length === 0 ? <Empty>No questions match.</Empty> : (
           <div className={loading ? 'loading' : ''}>

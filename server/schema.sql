@@ -209,6 +209,18 @@ create table if not exists hg.season_alerts (
 );
 create index if not exists season_alerts_place_idx on hg.season_alerts (place_slug) where confirmed_at is not null and stopped_at is null;
 
+-- ---------- What people search on the map ----------
+-- source: 'search' (typed by the visitor) or 'pick' (one of the site's places).
+create table if not exists hg.map_searches (
+  id          bigint generated always as identity primary key,
+  visitor_id  uuid not null references hg.visitors(id) on delete cascade,
+  user_id     uuid references hg.users(id) on delete set null,
+  query       text not null check (char_length(query) between 2 and 120),
+  source      text not null default 'search' check (source in ('search', 'pick')),
+  created_at  timestamptz not null default now()
+);
+create index if not exists map_searches_created_idx on hg.map_searches (created_at desc);
+
 -- ---------- Settings the backend keeps for itself ----------
 -- cron_token: a random value that Supabase Cron sends with the hourly reminder run, so nobody else can
 -- start it. Made once, from two random UUIDs (strong randomness built into Postgres).
@@ -239,7 +251,7 @@ on conflict (key) do nothing;
 do $$
 declare t text;
 begin
-  foreach t in array array['users','sessions','tokens','auth_attempts','visitors','visits','chats','chat_messages','place_events','saved_places','enquiries','finder_runs','gems','gem_votes','season_alerts','app_settings'] loop
+  foreach t in array array['users','sessions','tokens','auth_attempts','visitors','visits','chats','chat_messages','place_events','saved_places','enquiries','finder_runs','gems','gem_votes','season_alerts','app_settings','map_searches'] loop
     execute format('alter table hg.%I enable row level security', t);
     -- The backend's login (hg_app, see above) may use every table, including ones added later.
     if exists (select 1 from pg_roles where rolname = 'hg_app') then

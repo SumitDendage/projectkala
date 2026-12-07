@@ -45,7 +45,9 @@ router.get('/overview', ah(async (req, res) => {
       (select count(*) from hg.finder_runs where created_at > now() - interval '7 days')::int as finder_7d,
       (select count(*) from hg.season_alerts where confirmed_at is not null and stopped_at is null)::int as reminders,
       (select count(*) from hg.gems where status = 'pending')::int as gems_pending,
-      (select count(*) from hg.gems where status = 'approved')::int as gems_approved`),
+      (select count(*) from hg.gems where status = 'approved')::int as gems_approved,
+      (select count(*) from hg.map_searches)::int as map_searches,
+      (select count(*) from hg.map_searches where created_at > now() - interval '7 days')::int as map_searches_7d`),
     db.many(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(n, 0)::int as visits
       from generate_series((now() at time zone $1)::date - 13, (now() at time zone $1)::date, interval '1 day') d
       left join (select (created_at at time zone $1)::date as day, count(*) as n from hg.visits
@@ -205,6 +207,22 @@ router.get('/finder', ah(async (req, res) => {
              order by f.created_at desc limit 40`)
   ]);
   res.json({ counts, months, landscapes, efforts, budgets, results, recent });
+}));
+
+/* ---------- Map searches: what people look up ---------- */
+router.get('/map-searches', ah(async (req, res) => {
+  const [counts, top, recent] = await Promise.all([
+    db.one(`select count(*) filter (where source = 'search')::int as searches,
+              count(*) filter (where source = 'search' and created_at > now() - interval '7 days')::int as searches_7d,
+              count(*) filter (where source = 'pick')::int as picks,
+              count(distinct visitor_id)::int as people from hg.map_searches`),
+    db.many(`select initcap(min(query)) as label, count(*)::int as n from hg.map_searches where source = 'search'
+             group by lower(query) order by 2 desc, 1 limit 12`),
+    db.many(`select m.query, m.source, m.created_at, m.visitor_id, v.country, v.city, u.name as user_name
+             from hg.map_searches m join hg.visitors v on v.id = m.visitor_id left join hg.users u on u.id = m.user_id
+             order by m.created_at desc limit 50`)
+  ]);
+  res.json({ counts, top, recent });
 }));
 
 /* ---------- Season reminders, per place ---------- */

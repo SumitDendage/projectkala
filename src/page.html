@@ -597,7 +597,7 @@ summary:hover .plus{border-color:rgba(19,34,30,.3)}
 .foot.band-dark{background:linear-gradient(180deg,var(--night) 0%,#E6EEEA 100%)}
 
 /* ---------- Gem Finder ---------- */
-.finder-panel{display:grid;gap:30px;margin-top:64px;padding:clamp(22px,3.4vw,40px);border-radius:30px;background:var(--night);border:1px solid var(--night-line);box-shadow:0 1px 2px rgba(19,34,30,.04),0 40px 80px -56px rgba(19,34,30,.32)}
+.finder-panel{display:grid;gap:30px;margin-top:64px;padding:clamp(22px,3.4vw,40px);border-radius:30px;background:var(--night-2);border:1px solid var(--night-line);box-shadow:0 1px 2px rgba(19,34,30,.04),0 40px 80px -56px rgba(19,34,30,.32)}
 @media (min-width:980px){.finder-panel{grid-template-columns:1fr 1fr 1fr;column-gap:40px;row-gap:34px}.fq-month,.finder-foot{grid-column:1/-1}}
 .fq{min-width:0;margin:0;padding:0;border:0}
 .fq legend{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:0;font-weight:650;font-size:17px;letter-spacing:-.015em}
@@ -606,7 +606,7 @@ summary:hover .plus{border-color:rgba(19,34,30,.3)}
 .fq-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
 .opt{position:relative;display:block;cursor:pointer}
 .opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.opt span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--night-line);background:#fff;font-size:14.5px;font-weight:550;white-space:nowrap;transition:background-color .2s,border-color .2s,color .2s,transform .25s var(--ease)}
+.opt span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--night-line);background:var(--snow-2);font-size:14.5px;font-weight:550;white-space:nowrap;transition:background-color .2s,border-color .2s,color .2s,transform .25s var(--ease)}
 .fq-months .opt span{padding:0 6px;font:500 12.5px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
 .opt:hover span{border-color:rgba(19,34,30,.32)}
 .opt input:active+span{transform:scale(.97)}
@@ -724,6 +724,26 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
 .msg-ai .pv-credit a{color:inherit}
 .msg-ai .pv-wait{margin:16px 0 0;font:400 12px/1.4 var(--font-mono);letter-spacing:.04em;color:var(--fog)}
 
+/* ---------- Map: search any place ---------- */
+.map-card{display:grid;gap:16px;margin-top:56px;padding:clamp(14px,2.4vw,24px);border-radius:30px;background:var(--snow-2);border:1px solid var(--snow-line)}
+.map-search{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:#fff;border:1px solid var(--snow-line);transition:border-color .2s,box-shadow .2s}
+.map-search:focus-within{border-color:rgba(238,155,47,.8);box-shadow:0 0 0 4px rgba(238,155,47,.15)}
+.map-search svg{flex:none;width:18px;height:18px;color:var(--ink-2)}
+.map-search input{flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;font:400 16px/1.4 var(--font-sans);color:var(--ink)}
+.map-search input::placeholder{color:var(--fog)}
+.map-picks{display:flex;flex-wrap:wrap;gap:8px}
+.map-pick{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--snow-line);background:#fff;color:var(--ink);font:550 13.5px/1 var(--font-sans);cursor:pointer;transition:border-color .2s,background-color .2s,color .2s}
+.map-pick:hover{border-color:rgba(19,34,30,.32)}
+.map-pick[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.map-frame{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:22px;border:1px solid var(--snow-line);background:#e7eee9}
+@media (min-width:760px){.map-frame{aspect-ratio:16/9}}
+.map-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.map-now{margin:0;font-size:15px;color:var(--ink-2)}
+.map-now b{font-weight:650;color:var(--ink)}
+.map-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+@media (max-width:520px){.map-search{padding-left:12px}.map-search .btn{padding:0 12px}}
+
 /* New content rises into view (its own small module; the scroll film is unchanged). */
 .rise-ready{opacity:0;transform:translateY(34px)}
 .rise-ready.is-in{opacity:1;transform:none;transition:opacity .9s var(--ease),transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:var(--rise-delay,0s)}
@@ -825,8 +845,8 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
       <ul class="nav-links">
         <li class="nav-more"><a href="#places" data-scramble>Places</a></li>
         <li><a href="#finder" data-scramble>Gem Finder</a></li>
-        <li><a href="#seasons" data-scramble>When to go</a></li>
-        <li class="nav-more needs-backend"><a href="#gems" data-scramble>Traveller gems</a></li>
+        <li class="web-only"><a href="#map" data-scramble>Map</a></li>
+        <li class="nav-more"><a href="#seasons" data-scramble>When to go</a></li>
         <li><a href="#faq" data-scramble>FAQ</a></li>
       </ul>
     </nav>
@@ -941,7 +961,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
   </section>
 
   <!-- 3a. Gem Finder: four questions, then every place ranked for you -->
-  <section class="finder band-light section" id="finder" data-tone="light" aria-labelledby="finderTitle">
+  <section class="finder band-dark section" id="finder" data-tone="light" aria-labelledby="finderTitle">
     <div class="wrap">
       <div class="sec-head split">
         <p class="eyebrow" data-reveal>Gem Finder</p>
@@ -971,6 +991,35 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
         </div>
       </form>
       <div class="finder-results" id="finderResults" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <!-- 3b. Map: anyone can search any place and see it on Google Maps -->
+  <section class="mapfind band-light section web-only" id="map" data-tone="light" aria-labelledby="mapTitle">
+    <div class="wrap">
+      <div class="sec-head split">
+        <p class="eyebrow" data-reveal>Map</p>
+        <h2 class="h2" id="mapTitle" data-reveal>Find any place <em>on the map.</em></h2>
+        <p class="lead" data-reveal>Search any village, trek, temple or town in India. See where it is, get directions, and ask the consultant how to plan the trip.</p>
+      </div>
+      <div class="map-card" data-rise>
+        <form class="map-search" id="mapSearch" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <label class="sr-only" for="mapQuery">Search a place</label>
+          <input id="mapQuery" type="search" maxlength="120" placeholder="Search a place, e.g. Ziro, Chopta or Gokarna" autocomplete="off" enterkeyhint="search">
+          <button class="btn btn-accent btn-sm" type="submit">Show on map</button>
+        </form>
+        <div class="map-picks" id="mapPicks" aria-label="Places on this site"></div>
+        <div class="map-frame"><iframe id="mapFrame" title="Map: Ajanta and around, Maharashtra" data-src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d119562.09744833686!2d75.7487774!3d20.5342663!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1796618058958!5m2!1sen!2sin" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="map-bar">
+          <p class="map-now">Showing <b id="mapNow">Ajanta and around, Maharashtra</b></p>
+          <div class="map-links">
+            <a class="text-link" id="mapDirections" href="https://www.google.com/maps/dir/?api=1&amp;destination=20.5342663,75.7487774" target="_blank" rel="noopener noreferrer">Directions ↗</a>
+            <a class="text-link" id="mapOpen" href="https://www.google.com/maps/search/?api=1&amp;query=20.5342663,75.7487774" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+            <button class="btn btn-dark btn-sm" id="mapAsk" type="button">Ask the consultant about it <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1205,11 +1254,11 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
         </details>
         <details class="faq-item web-only" data-rise>
           <summary>What do you keep about me? <span class="plus" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>The questions you ask the consultant and their answers, the places you view and save, your Gem Finder answers, the reminders you ask for and the gems you share, and basic visit details: country, device and browser. We don’t store your IP address or exact location, and passwords are kept only as secure hashes. To have your data deleted, ask us through the enquiry form.</p></div>
+          <div class="faq-a"><p>The questions you ask the consultant and their answers, the places you view, save and search on the map, your Gem Finder answers, the reminders you ask for and the gems you share, and basic visit details: country, device and browser. We don’t store your IP address or exact location, and passwords are kept only as secure hashes. To have your data deleted, ask us through the enquiry form.</p></div>
         </details>
       </div>
     </div>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the consultant free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Asking the consultant costs nothing, and you don’t need an account to use it. When it suggests places, you also get a photo, a map and directions for each one."}},{"@type":"Question","name":"Can I trust the answers?","acceptedAnswer":{"@type":"Answer","text":"Use them as a well-informed starting point. The consultant is an AI (Claude): it’s good with ideas, seasons and routes, but it can be wrong or out of date. Check roads, permits, prices and weather with local sources before you book."}},{"@type":"Question","name":"Which places need a permit?","acceptedAnswer":{"@type":"Answer","text":"Indian citizens need an Inner Line Permit (ILP) for Arunachal Pradesh, Nagaland, Mizoram and Manipur; most can be applied for online. Foreign nationals need a Protected Area Permit or Restricted Area Permit for many border areas, including Arunachal Pradesh, Sikkim and parts of Ladakh and Himachal Pradesh. Rules change, so check the official sites before you travel."}},{"@type":"Question","name":"When is the best time to go?","acceptedAnswer":{"@type":"Answer","text":"It depends on where. High Himalayan villages are best in May–June and September–October; rain-shadow valleys such as Spiti and Ladakh stay open through the summer. The North East is driest from October to April, the Konkan coast is best from November to March, and the Western Ghats are greenest in the monsoon, June to September."}},{"@type":"Question","name":"Is it safe to travel in the monsoon?","acceptedAnswer":{"@type":"Answer","text":"Often, with care. From June to September, landslides can close roads in the Himalaya and the North East for hours or days, and the sea is rough along the coast. Keep a spare day, avoid driving in the hills after dark, and check local road and weather updates each morning."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. The site and the consultant work without one. A free account lets you save places and keep your chats on every device."}},{"@type":"Question","name":"How does a trip enquiry work?","acceptedAnswer":{"@type":"Answer","text":"Fill in the form at the bottom of this page with where and when you’d like to go and how many of you are travelling. We reply by email to the address you give."}},{"@type":"Question","name":"How do season reminders work?","acceptedAnswer":{"@type":"Answer","text":"Choose Remind me on any place. We email you once to confirm, then once a year as that place’s best months begin. Every reminder has a link that stops it straight away."}},{"@type":"Question","name":"Can I share a place I know?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Share a hidden gem under Traveller gems. We read every suggestion before it appears on the site, and we show only the first name you give, never your email."}},{"@type":"Question","name":"What do you keep about me?","acceptedAnswer":{"@type":"Answer","text":"The questions you ask the consultant and their answers, the places you view and save, your Gem Finder answers, the reminders you ask for and the gems you share, and basic visit details: country, device and browser. We don’t store your IP address or exact location, and passwords are kept only as secure hashes. To have your data deleted, ask us through the enquiry form."}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the consultant free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Asking the consultant costs nothing, and you don’t need an account to use it. When it suggests places, you also get a photo, a map and directions for each one."}},{"@type":"Question","name":"Can I trust the answers?","acceptedAnswer":{"@type":"Answer","text":"Use them as a well-informed starting point. The consultant is an AI (Claude): it’s good with ideas, seasons and routes, but it can be wrong or out of date. Check roads, permits, prices and weather with local sources before you book."}},{"@type":"Question","name":"Which places need a permit?","acceptedAnswer":{"@type":"Answer","text":"Indian citizens need an Inner Line Permit (ILP) for Arunachal Pradesh, Nagaland, Mizoram and Manipur; most can be applied for online. Foreign nationals need a Protected Area Permit or Restricted Area Permit for many border areas, including Arunachal Pradesh, Sikkim and parts of Ladakh and Himachal Pradesh. Rules change, so check the official sites before you travel."}},{"@type":"Question","name":"When is the best time to go?","acceptedAnswer":{"@type":"Answer","text":"It depends on where. High Himalayan villages are best in May–June and September–October; rain-shadow valleys such as Spiti and Ladakh stay open through the summer. The North East is driest from October to April, the Konkan coast is best from November to March, and the Western Ghats are greenest in the monsoon, June to September."}},{"@type":"Question","name":"Is it safe to travel in the monsoon?","acceptedAnswer":{"@type":"Answer","text":"Often, with care. From June to September, landslides can close roads in the Himalaya and the North East for hours or days, and the sea is rough along the coast. Keep a spare day, avoid driving in the hills after dark, and check local road and weather updates each morning."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. The site and the consultant work without one. A free account lets you save places and keep your chats on every device."}},{"@type":"Question","name":"How does a trip enquiry work?","acceptedAnswer":{"@type":"Answer","text":"Fill in the form at the bottom of this page with where and when you’d like to go and how many of you are travelling. We reply by email to the address you give."}},{"@type":"Question","name":"How do season reminders work?","acceptedAnswer":{"@type":"Answer","text":"Choose Remind me on any place. We email you once to confirm, then once a year as that place’s best months begin. Every reminder has a link that stops it straight away."}},{"@type":"Question","name":"Can I share a place I know?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Share a hidden gem under Traveller gems. We read every suggestion before it appears on the site, and we show only the first name you give, never your email."}},{"@type":"Question","name":"What do you keep about me?","acceptedAnswer":{"@type":"Answer","text":"The questions you ask the consultant and their answers, the places you view, save and search on the map, your Gem Finder answers, the reminders you ask for and the gems you share, and basic visit details: country, device and browser. We don’t store your IP address or exact location, and passwords are kept only as secure hashes. To have your data deleted, ask us through the enquiry form."}}]}</script>
   </section>
 
 </main>
@@ -1255,6 +1304,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
         <ul>
           <li><a href="#places" data-scramble>Places</a></li>
           <li><a href="#finder" data-scramble>Gem Finder</a></li>
+          <li class="web-only"><a href="#map" data-scramble>Map</a></li>
           <li><a href="#how" data-scramble>How it works</a></li>
           <li><a href="#seasons" data-scramble>When to go</a></li>
           <li class="needs-backend"><a href="#gems" data-scramble>Traveller gems</a></li>
@@ -2390,8 +2440,13 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
   /* ---------- Pictures and maps for the places the consultant suggests ----------
      The consultant ends an answer with a ```places block (JSON: name, state, lat, lon, wiki). The block is
      hidden from the text and shown as a photo, a map and directions for each place: photos from this site
-     for the places in the ring, otherwise from Wikipedia (through the backend's /place-info); maps from OpenStreetMap. */
+     for the places in the ring, otherwise from Wikipedia (through the backend's /place-info); maps from Google Maps. */
   const placeViews = (() => {
+    // A Google Map for a place name or "lat,lon". With a Maps Embed API key in config.js (HG_MAPS_KEY) it uses
+    // Google's official embed; without one, Google's public embed link (no key needed).
+    const mapUrl = (q, zoom = 11) => (window.HG_MAPS_KEY
+      ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(window.HG_MAPS_KEY)}&q=${encodeURIComponent(q)}&zoom=${zoom}`
+      : `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${zoom}&output=embed`);
     const FENCE = '```places';
     const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const inIndia = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && lat > 5 && lat < 38 && lon > 67 && lon < 99;
@@ -2441,20 +2496,22 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
       const img = own ? own.img : found && found.image;
       const region = own ? own.region : p.state;
       const blurb = own ? own.desc : (found && (found.extract || found.description)) || '';
-      const pad = [0.2, 0.13];
-      const map = where && !api.claude
-        ? `<iframe title="Map of ${h(p.name)}" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${(lon - pad[0]).toFixed(4)}%2C${(lat - pad[1]).toFixed(4)}%2C${(lon + pad[0]).toFixed(4)}%2C${(lat + pad[1]).toFixed(4)}&amp;layer=mapnik&amp;marker=${lat.toFixed(4)}%2C${lon.toFixed(4)}"></iframe>`
-        : `<div class="pv-nomap">${where ? 'Open the map with the link below.' : 'No map for this place yet.'}</div>`;
+      // A place given with coordinates outside India is a wrong match: no map rather than a wrong one.
+      const outside = !where && Number.isFinite(lat) && Number.isFinite(lon);
+      const named = [own ? own.name : p.name, region || 'India'].join(', ');
+      const target = where ? `${lat.toFixed(5)},${lon.toFixed(5)}` : named;
+      const map = !outside && !api.claude
+        ? `<iframe title="Map of ${h(p.name)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen src="${h(mapUrl(target, where ? 11 : 10))}"></iframe>`
+        : `<div class="pv-nomap">${outside ? 'No map for this place yet.' : 'Open the map with the link below.'}</div>`;
       const dir = where ? `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lon.toFixed(5)}`
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.state || 'India'].filter(Boolean).join(', '))}`;
       const links = [
         `<a href="${h(dir)}" target="_blank" rel="noopener noreferrer">Directions in Google Maps ↗</a>`,
-        where ? `<a href="https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&amp;mlon=${lon.toFixed(5)}#map=11/${lat.toFixed(4)}/${lon.toFixed(4)}" target="_blank" rel="noopener noreferrer">Bigger map ↗</a>` : '',
+        !outside ? `<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(target)}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>` : '',
         found && found.url ? `<a href="${h(found.url)}" target="_blank" rel="noopener noreferrer">Wikipedia ↗</a>` : '',
         own ? `<button type="button" class="needs-mail" data-remind="${h(own.slug)}">Remind me in season</button>` : ''
       ].filter(Boolean).join('');
-      const credit = [found && found.image && found.file ? `Photo: <a href="${h(found.file)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : '',
-        where && !api.claude ? 'Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors' : ''].filter(Boolean).join(' · ');
+      const credit = found && found.image && found.file ? `Photo: <a href="${h(found.file)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : '';
       return `<div class="pv-photo"><span class="pv-none">${HILLS}</span>${img ? `<img src="${h(img)}" alt="${h(p.name)}${region ? ', ' + h(region) : ''}" decoding="async">` : ''}</div>
         <div class="pv-map">${map}</div>
         <div class="pv-info"><h4>${h(own ? own.name : p.name)}${region ? ` <small>${h(region)}</small>` : ''}</h4>${blurb ? `<p>${h(clip(blurb, 260))}</p>` : ''}
@@ -2501,7 +2558,7 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
       if (key === 'wait') box.insertAdjacentHTML('afterend', '<p class="pv-wait" data-key="wait">Adding photos and maps…</p>');
       else if (key) box.after(build(places, key));
     }
-    return { render, split };
+    return { render, split, mapUrl };
   })();
 
   const chat = (() => {
@@ -3042,6 +3099,46 @@ html:not(.has-backend) .needs-backend,html:not(.has-mail) .needs-mail{display:no
     }));
   })();
 
+
+  /* ---------- Map: anyone can search any place and see it on Google Maps; searches are saved (backend: /v1/map-search) ---------- */
+  (function mapFind() {
+    const form = $('#mapSearch');
+    if (!form || IN_CLAUDE) return; // website only (hidden on claude.ai)
+    const input = $('#mapQuery'), frame = $('#mapFrame'), now = $('#mapNow'), picks = $('#mapPicks');
+    frame.src = frame.dataset.src; // the starting map: the area around Ajanta
+    let ask = 'the area around Ajanta in Maharashtra';
+    function show(label, target, zoom) {
+      frame.src = placeViews.mapUrl(target, zoom);
+      frame.title = 'Map: ' + label;
+      now.textContent = label; ask = label;
+      $('#mapDirections').href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(target);
+      $('#mapOpen').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(target);
+    }
+    function save(q, source) {
+      api.start().then(st => { if (st.state === 'ready') api.call('/map-search', { method: 'POST', body: { q, source } }).catch(() => {}); });
+    }
+    const pressed = b => picks.querySelectorAll('.map-pick').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    PLACES.forEach(pl => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'map-pick'; b.textContent = pl.name; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        const m = pl.coord.match(/([\d.]+)° N, ([\d.]+)° E/);
+        pressed(b);
+        show(`${pl.name}, ${pl.state}`, m ? `${m[1]},${m[2]}` : `${pl.name}, ${pl.state}, India`, 11);
+        save(pl.name, 'pick');
+      });
+      picks.append(b);
+    });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = input.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (q.length < 2) { input.focus(); return; }
+      pressed(null);
+      show(q, /\bindia\b/i.test(q) ? q : q + ', India', 11);
+      save(q, 'search');
+    });
+    $('#mapAsk').addEventListener('click', () => chat.askFromPage(`Tell me about ${ask}: what makes it special, the best months, how to get there, where to stay and a daily budget in rupees.`));
+  })();
 
   /* ---------- Scroll choreography ---------- */
   if (!motion) {
