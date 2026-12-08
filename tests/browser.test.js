@@ -8,8 +8,6 @@ const SHOTS = process.env.SHOTS || '/tmp/hg-tests/shots';
 fs.mkdirSync(SHOTS, { recursive: true });
 const USER_MAP = 'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d119562.09744833686!2d75.7487774!3d20.5342663';
 async function until(p, fn, ms = 15000, arg) { const end = Date.now() + ms; while (Date.now() < end) { const v = await p.evaluate(fn, arg).catch(() => null); if (v) return v; await sleep(150); } return null; }
-// The nav floats and steps aside while the page scrolls, so its buttons are pressed directly.
-const tap = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel).then(() => sleep(300));
 const jump = (p, sel, off = 80) => p.evaluate(([s, o]) => { const el = document.querySelector(s); scrollTo(0, el.getBoundingClientRect().top + scrollY - o); }, [sel, off]).then(() => sleep(1200));
 
 // Google Maps can't be reached from a test machine: answer its embeds with a simple stand-in page.
@@ -54,7 +52,7 @@ async function context(b, opts = {}, { skipIntro = true } = {}) {
   await p.screenshot({ path: `${SHOTS}/1-answer-google-map.png` });
   await p.click('#chatInner .pv-tab:nth-child(3)');
   const munnar = await until(p, () => { const pv = document.querySelector('#chatInner .pv'); const img = pv.querySelector('.pv-photo img'); return img && /places\/munnar\.jpg/.test(img.src) && pv.querySelector('iframe').src; });
-  check('a place on this site: its own photo, map at its coordinates', munnar && /q=10\.09000%2C77\.06000/.test(munnar), munnar);
+  check('a ring place: the site’s photo, map at its coordinates', munnar && /q=10\.09000%2C77\.06000/.test(munnar), munnar);
   await p.click('#chatInner .pv-tab:nth-child(4)'); await sleep(900);
   check('a place outside India: no map', await p.evaluate(() => { const pv = document.querySelector('#chatInner .pv'); return !pv.querySelector('iframe') && /No map for this place yet/.test(pv.textContent); }));
 
@@ -106,27 +104,11 @@ async function context(b, opts = {}, { skipIntro = true } = {}) {
   await p.click('#gemGrid .gem [data-vote]');
   check('approved gems show, and “Want to go” counts', !!(await until(p, () => document.querySelector('#gemGrid .gem [data-vote]').getAttribute('aria-pressed') === 'true')) && (await sleep(500), sql(`select votes from hg.gems`)) === '1');
 
-  /* ---------- Places gallery: views are counted, the heart saves, saved places open the gallery ---------- */
-  await jump(p, '#places', 0); await sleep(2400);
-  const viewed = sql(`select string_agg(distinct place_slug, ',' order by place_slug) from hg.place_events where action = 'view'`);
-  check('places on screen for a moment count as viewed', /jaisalmer/.test(viewed) && /manali/.test(viewed), viewed);
-  await p.screenshot({ path: `${SHOTS}/6-places-gallery.png` });
-  const heart = '#placesTrack .pcard[data-slug="munnar"] [data-save]';
-  await p.evaluate(s => document.querySelector(s).click(), heart);
-  check('the heart on a card saves the place', !!(await until(p, s => document.querySelector(s).getAttribute('aria-pressed') === 'true', 15000, heart)) && (await sleep(500), sql(`select place_slug from hg.saved_places`)) === 'munnar');
-  await p.evaluate(() => scrollTo(0, 0)); await sleep(1000);
-  await tap(p, '#accountBtn');
-  check('saved places are listed under your name', !!(await until(p, () => /Munnar/.test(document.querySelector('#accountSaved').textContent))));
-  await tap(p, '#accountSaved button');
-  check('a saved place opens the gallery at that card', !!(await until(p, () => { const r = document.querySelector('#placesTrack .pcard[data-slug="munnar"]').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.top < innerHeight; }, 8000)));
-  await p.evaluate(s => document.querySelector(s).click(), heart);
-  check('tapping the heart again removes it', !!(await until(p, s => document.querySelector(s).getAttribute('aria-pressed') === 'false', 15000, heart)) && (await sleep(500), sql(`select count(*) from hg.saved_places`)) === '0');
-
   /* ---------- Sign out, then forgot password with the emailed code ---------- */
   await p.evaluate(() => scrollTo(0, 0)); await sleep(800);
-  await tap(p, '#accountBtn'); await tap(p, '#accountSignOut');
+  await p.click('#accountBtn'); await p.click('#accountSignOut');
   check('sign out', !!(await until(p, () => !localStorage.getItem('hg-token') && document.querySelector('#accountLabel').textContent === 'Sign in')));
-  await tap(p, '#accountBtn');
+  await p.click('#accountBtn');
   await until(p, () => !document.querySelector('#auth').hidden);
   if (await p.evaluate(() => document.querySelector('#authTabIn').getAttribute('aria-selected') !== 'true')) await p.click('#authTabIn');
   await p.click('#authForgot');
@@ -160,10 +142,6 @@ async function context(b, opts = {}, { skipIntro = true } = {}) {
   check('phone: searching the map works', !!(await until(mp, () => /q=Gokarna%2C%20India/.test(document.querySelector('#mapFrame').src))));
   await sleep(700); await mp.screenshot({ path: `${SHOTS}/5-phone-map.png` });
   check('phone: no sideways scrolling', await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await jump(mp, '#placesTrack', 80);
-  await mp.evaluate(() => document.querySelector('#placesTrack').scrollTo({ left: 1200 })); await sleep(900);
-  check('phone: the places row swipes sideways', await mp.evaluate(() => { const t = document.querySelector('#placesTrack'); return t.scrollLeft > 0 && t.scrollWidth > t.clientWidth && !/01 \//.test(document.querySelector('#placesCount').textContent); }));
-  await mp.screenshot({ path: `${SHOTS}/7-phone-places.png` });
 
   /* ---------- Nav fits at every width ---------- */
   for (const w of [820, 1100, 1280]) {

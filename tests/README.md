@@ -11,6 +11,7 @@ tests/start-local.sh        # backend :8790, site :8787, stand-ins for Claude (:
 node tests/api.test.js       # every API route
 node tests/browser.test.js   # the site and the admin in a real browser
 node tests/claude-mode.test.js
+python3 tests/check-motion.py   # the original animations are unchanged
 ```
 
 The tests empty the local database. Emails are written to `/tmp/hg-tests/mail.log` instead of being sent.

@@ -1,7 +1,7 @@
 # India's Hidden Gems
 
 An AI travel consultant for India's quieter places. It has:
-- a scrolling site in the style of the best Framer templates, in a warm light palette;
+- an Apple-style scrolling site with 3D effects in a light, soft palette;
 - an AI consultant answered by Claude, which shows a photo, a Google Map and directions for every place it suggests;
 - a "Find any place" map search;
 - Gem Finder, a four-question match;
@@ -24,7 +24,7 @@ An AI travel consultant for India's quieter places. It has:
 | `src/page.html` | The website's source you edit |
 | `src/config.js` | Where the backend lives (`HG_API`) and an optional Google Maps key (`HG_MAPS_KEY`) |
 | `site/` | **The finished website: upload its contents to Hostinger.** Made by `build.py`; don't edit it by hand. |
-| `site/places/*.jpg`, `site/bg-video.mp4`, `site/poster.jpg` | The 9 place photos, the hero video and its poster frame |
+| `site/places/*.jpg`, `site/bg-video.mp4`, `site/poster.jpg` | The 9 ring photos, the hero video and its poster frame |
 | `site/admin/` | The React admin dashboard, at `/admin/` on your site (built from `admin/`) |
 | `admin/` | The React source of the admin dashboard (Vite) |
 | `supabase/functions/hg/` | The backend: accounts, visitors, questions, saved places, enquiries, Gem Finder, map searches, traveller gems, season reminders (`reminders.js`), place photos (`placeinfo.js`) and the AI chat (`chat.js`). Express, running on Supabase Edge Functions (Deno). |
@@ -114,10 +114,10 @@ The chat sends each question, with the conversation so far, to the function's `/
 - Without `ANTHROPIC_API_KEY`, the chat says the consultant didn't answer. Everything else keeps working.
 
 **Photos and maps.** When the consultant suggests places, it ends its answer with a small hidden list of them: name, state, coordinates and Wikipedia title. Under the answer, the page shows one tab per place, with:
-- **a photo:** the site's own photo for the nine places in the Places gallery; otherwise a freely licensed photo from Wikimedia Commons, credited and linked;
+- **a photo:** the site's own photo for the nine places in the 3D ring; otherwise a freely licensed photo from Wikimedia Commons, credited and linked;
 - **a short description** from the site or Wikipedia;
 - **a Google Map of the place**, with "Directions", "Open in Google Maps" and the Wikipedia article;
-- **"Remind me in season"**, for the gallery places.
+- **"Remind me in season"**, for the ring places.
 
 The function looks places up on Wikipedia (`/place-info`, cached for a day) and ignores anything outside India, so a wrong match never shows a wrong photo. Saved chats show the photos and maps again. The admin shows answers without the hidden list.
 
@@ -161,7 +161,7 @@ The site and the backend are on different domains, so nothing uses cookies:
 | Visitors and visits | `hg.visitors`, `hg.visits` | One anonymous id per browser. For each visit: time, country, device, browser, system, language and the referring page. The country comes from a Cloudflare header when present, otherwise the browser's time zone; there's never an exact location, and no IP is stored. Reloads within 30 minutes count as one visit. Bots are marked and left out of the numbers. |
 | What they ask | `hg.chats`, `hg.chat_messages` | Every question to the AI consultant, with its answer. Visitors can reopen their own chats ("Your chats"). |
 | Map searches | `hg.map_searches` | What people searched or picked on the map. |
-| Places viewed and saved | `hg.place_events`, `hg.saved_places` | A view counts once a place card stays at least 60% on screen for 1.5 seconds. Saving (the heart on each card) needs an account. |
+| Places viewed and saved | `hg.place_events`, `hg.saved_places` | A view counts once a place stays in front of the 3D ring for 1.5 seconds. Saving needs an account. |
 | Trip enquiries | `hg.enquiries` | From the form at the bottom of the site. The first admin gets an email for each new one. |
 | Gem Finder | `hg.finder_runs` | Each use: the month, landscape, effort and budget picked, and the three places it suggested. |
 | Traveller gems | `hg.gems`, `hg.gem_votes` | Places visitors share: place, state, why it's special, best months, a first name, and an optional email that's never shown. They appear on the site only after you approve them. "Want to go" marks: one per browser. The first admin gets an email for each new gem. |
@@ -194,13 +194,13 @@ The site and the backend are on different domains, so nothing uses cookies:
 ## Gem Finder, traveller gems and season reminders
 
 - **Gem Finder** (after Places) asks four questions: when, what landscape, how active, and the daily budget.
-  - It ranks the places in the gallery by best months, landscape, effort and a rough budget.
+  - It ranks the places in the 3D ring by best months, landscape, effort and a rough budget.
   - It shows the top three with the reasons, "Plan it with the consultant" (which asks with the answers filled in) and "Remind me".
   - It works on the Claude version too.
 - **Traveller gems** (after Travel well): visitors share a quiet place through "Share a hidden gem".
   - Once you approve it in the admin, it shows on the site with "Want to go" and "Ask about it".
   - At most 5 shares an hour from one connection.
-- **Season reminders:** "Remind me" (the bell) appears on every place card, on Gem Finder matches and under the consultant's photos.
+- **Season reminders:** "Remind me" appears in the 3D ring panel, on Gem Finder matches and under the consultant's photos.
   - The visitor confirms by email, or straight away if they're signed in with that confirmed email.
   - Then the hourly job emails them once a year as the place's best months begin. The email has a link that plans the trip and a link that stops the reminders.
   - At most 5 confirmation emails a day go to one address.
@@ -218,33 +218,28 @@ The same page also runs on claude.ai: https://claude.ai/artifact/DQeCi7JuR84A7sQ
 
 ## What changed from the original
 
-- **Structure.** The site was one fixed screen. It's now eleven sections, each with one job: hero, why it exists, places, Gem Finder, the map, how it works, when to go, the consultant, travel well, traveller gems, and questions. A floating nav bar steps aside while you scroll down and comes back when you scroll up; on phones it opens a full-screen menu.
-- **Colours and type.** Warm paper (#F4F1EA) with near-black ink bands, and a marigold accent. Inter Tight for text, with Instrument Serif italic for accent words. Every text colour passes WCAG AA contrast (4.5:1).
+- **Structure.** The site was one fixed screen. It's now eleven sections, each with one job: hero, why it exists, places, Gem Finder, the map, how it works, when to go, the consultant, travel well, traveller gems, and questions. A sticky nav changes colour to match the section under it and shows scroll progress.
+- **Colours.** A light, soft palette: misty sage and white bands, deep green-ink text, a saffron accent and teal lines on the 3D terrain and footer. Only the hero keeps its dark film, with light text. Every text colour passes WCAG AA contrast (4.5:1).
 - **The consultant shows places.** The static trip ideas were replaced by the consultant itself: every answer that suggests places now comes with photos, Google Maps and directions (see "The AI consultant").
 - **A map for any place.** Visitors search any place in India on a Google Map (see "Find any place on the map").
 - **Questions.** An FAQ on cost, accuracy, permits, seasons, the monsoon, accounts, season reminders, sharing a place, enquiries and data, with matching FAQPage structured data for search engines. Answers about accounts, reminders, sharing, enquiries and data are hidden on the Claude version, where they don't apply.
-- **Motion.** See "Motion" below. Smooth scrolling uses Lenis, choreography uses GSAP ScrollTrigger.
+- **3D and motion.** The hero video shrinks and tilts back into a card as you scroll. A live Three.js ridge-line terrain flies under the statement while its words light up. Places is a pinned 3D ring (below). A 3D device turns as the "How it works" steps change it. The chat panel swings up from a tilted plane. Smooth scrolling uses Lenis, choreography uses GSAP ScrollTrigger.
 - **Chat.** Stop, New chat and Try again, and markdown that's sanitised before it renders. Suggestion chips, place cards and calendar months all start a conversation.
 - **Fixes.** One `<h1>` instead of two, real meta and Open Graph tags, a labelled textarea and send button, a skip link, a pause control for the video, `prefers-reduced-motion` support (static layout, video paused) and no horizontal scroll on phones.
 
-## Motion (in the style of top Framer templates)
+## Motion (based on the Theo Nolan Framer template)
 
-The design is original: it uses the kind of components and motion common to the best Framer templates, but no template's code, layout or art was copied.
+I studied that template's motion and wrote my own versions of it for this site. No template code was copied.
 
-- **Buttons.** Pill buttons fill from the bottom on hover, the label rolls up to a second copy, and the arrow circle turns. The main buttons lean toward the mouse.
-- **Intro.** Words (Villages, Valleys, Coves, Trails, Hidden Gems) roll by while a counter runs to 100, then the curtain lifts onto the hero. It plays once per browser tab session.
-- **Hero.** The headline rises out of a mask; the film opens from a rounded card to the full width as you scroll.
-- **Marquee** of regions that turns with your scroll direction and speeds up with your scroll.
-- **Statement.** Words light up as you read, and small photos open between them.
-- **Places gallery.** On wide screens the section pins and the row of cards moves sideways as you scroll, with a counter and progress bar; the photos drift inside their frames. On phones you swipe the row.
-- **How it works.** Three step cards stack on top of each other as you scroll.
-- **Consultant.** The chat window rises and settles into place.
-- **Travel well** is a bento grid; **Questions** are cards that open smoothly; the **footer** wordmark's letters rise.
-- **Cursor label.** With a mouse, photos and icon buttons show a small label next to the pointer ("Plan this trip", "Save").
-- **Reduced motion.** With reduced motion turned on (or if the animation library can't load), every section is simply visible, the places row scrolls sideways by itself, and the video is paused.
+- **3D place ring** (Places section). Your India photos sit on a ring tilted in 3D, each with its place name. As the section pins, the camera moves from the whole ring onto its right edge, and each step of scrolling turns the ring one place. A dial on the left edge counts the places, and the panel shows the front place with an "Ask about…" button. Hovering a card turns it to face you, and clicking one brings it to the front. There's an optional click sound per card (off by default).
+- **Intro loader.** Place covers orbit a 0 to 100 counter, then vertical blinds open onto the hero. It plays once per browser tab session and is skipped when reduced motion is on.
+- **Masked headline.** The hero headline rises out of a mask when the loader lifts.
+- **Line-by-line reveals** for section headings and leads.
+- **Rise-in cards.** Gem Finder, traveller gems and the FAQ answers fade up as they come into view (a small separate script, so the scroll film above is unchanged), and FAQ answers open smoothly. Gem Finder matches and the consultant's photo cards slide in.
+- **Letter scramble** on nav links, footer links and button labels when you hover them.
 
 ## Libraries
 
-Site: gsap 3.12.5, lenis 1.1.13, marked 12.0.2, dompurify 3.1.6 (self-hosted in `vendor/`). Backend (Supabase Edge Function, Deno): express 4.22.3, pg 8.23.1, @anthropic-ai/sdk 1.6.0. Dashboard: react 19.3.1 and react-dom 19.3.1 (built with vite 8.3.6).
+Site: gsap 3.12.5, lenis 1.1.13, three 0.128.0, marked 12.0.2, dompurify 3.1.6 (self-hosted in `vendor/`). Backend (Supabase Edge Function, Deno): express 4.22.3, pg 8.23.1, @anthropic-ai/sdk 1.6.0. Dashboard: react 19.3.1 and react-dom 19.3.1 (built with vite 8.3.6).
 
 **Old setup:** the Node.js server is gone; the backend is the Supabase function. Firebase and Netlify are no longer used. The old `hidden_gems_places` table in Supabase isn't used by the site; it's kept as a backup until you ask for it to be deleted.
