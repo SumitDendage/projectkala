@@ -1,6 +1,6 @@
 // Stand-in for the Anthropic Messages API (streaming), to test the consultant offline.
 // The last user message decides: "REFUSE" → refusal, "BADKEY" → 401, "NOPLACES" → answer without the
-// places block; otherwise a streamed answer that ends with a places block. Requests are logged to
+// places block, "PLAN" → a two-day plan ending with a trip block; otherwise a streamed answer that ends with a places block. Requests are logged to
 // $MOCK_LOG (optional). Listens on :9911.
 const http = require('http');
 const fs = require('fs');
@@ -19,7 +19,12 @@ http.createServer((req, res) => {
     ev('message_start', { message: { id: 'msg_test', type: 'message', role: 'assistant', model: json.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 50, output_tokens: 0 } } });
     const refuse = text.includes('REFUSE');
     const places = '\n\n```places\n[{"name": "Vattavada", "state": "Kerala", "lat": 10.18, "lon": 77.25, "wiki": "Vattavada"}, {"name": "Munnar", "state": "Kerala", "lat": 10.0889, "lon": 77.0595, "wiki": "Munnar"}, {"name": "Paris", "state": "France", "lat": 48.85, "lon": 2.35, "wiki": "Paris"}]\n```';
-    const answer = refuse ? '' : 'Try **Vattavada** in Idukki, Kerala: terraced farms at about 1,500 m, where garlic and strawberries grow on steep slopes far from the Munnar crowds. Best months: September to March. Getting there: drive about 45 km from Munnar via Top Station. Budget: about 2,500 to 4,000 rupees a day for a homestay, food and a local jeep.' + (text.includes('NOPLACES') ? '' : places);
+    const trip = '\n\n```trip\n' + JSON.stringify({ title: '2 days around Munnar', summary: 'Tea hills, a garlic village and a sunrise viewpoint.', days: [
+      { title: 'Munnar and the tea hills', stops: [{ name: 'Munnar', state: 'Kerala', lat: 10.0889, lon: 77.0595, wiki: 'Munnar', note: 'Walk the tea estates in the morning.' }, { name: 'Anamudi', state: 'Kerala', lat: 10.17, lon: 77.06, wiki: 'Anamudi', note: 'Highest peak in South India; see it from Eravikulam.' }] },
+      { title: 'Top Station and Vattavada', stops: [{ name: 'Top Station', state: 'Kerala', lat: 10.1206, lon: 77.2427, wiki: 'Top Station', note: 'Sunrise over the Tamil Nadu plains.' }, { name: 'Vattavada', state: 'Kerala', lat: 10.18, lon: 77.25, wiki: 'Vattavada', note: 'Terraced garlic and strawberry farms.' }, { name: 'Paris', state: 'France', lat: 48.85, lon: 2.35, wiki: 'Paris', note: 'Not in India: must be dropped.' }] }
+    ] }) + '\n```';
+    const plan = '**Day 1: Munnar and the tea hills.** Walk the estates, then see Anamudi from Eravikulam.\n\n**Day 2: Top Station and Vattavada.** Sunrise at Top Station, then the garlic terraces of Vattavada.';
+    const answer = refuse ? '' : text.includes('PLAN') ? plan + trip : 'Try **Vattavada** in Idukki, Kerala: terraced farms at about 1,500 m, where garlic and strawberries grow on steep slopes far from the Munnar crowds. Best months: September to March. Getting there: drive about 45 km from Munnar via Top Station. Budget: about 2,500 to 4,000 rupees a day for a homestay, food and a local jeep.' + (text.includes('NOPLACES') ? '' : places);
     ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
     let i = 0;
     const tick = () => {

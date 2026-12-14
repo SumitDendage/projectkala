@@ -1,9 +1,13 @@
 /* India's Hidden Gems backend: one Supabase Edge Function ("hg") running an Express app.
-     https://<project>.supabase.co/functions/v1/hg/v1/…        accounts, visitors, places, chats, Gem Finder,
-                                                              map searches, traveller gems, reminders,
+     https://<project>.supabase.co/functions/v1/hg/v1/…        accounts (email or Google), visitors, places,
+                                                              chats, trip plans, Gem Finder, map searches,
+                                                              traveller gems, reminders,
                                                               enquiries, admin
      https://<project>.supabase.co/functions/v1/hg/chat        the AI consultant (streams its answer)
      https://<project>.supabase.co/functions/v1/hg/place-info  photos and facts for places (Wikipedia)
+     https://<project>.supabase.co/functions/v1/hg/place-details  weather by month (NASA POWER), getting there,
+                                                              stays, food and sights (OpenStreetMap), travel
+                                                              guide (Wikivoyage)
      https://<project>.supabase.co/functions/v1/hg/cron/reminders  the hourly season-reminder run (Supabase Cron)
    The website itself is plain files on any host (Hostinger). */
 import { Buffer } from 'node:buffer';
@@ -18,9 +22,11 @@ import http from './http.js';
 import reminders from './reminders.js';
 import chat from './chat.js';
 import placeinfo from './placeinfo.js';
+import placedetails from './placedetails.js';
 import auth from './routes/auth.js';
 import visitors from './routes/visitors.js';
 import features from './routes/features.js';
+import trips from './routes/trips.js';
 import admin from './routes/admin.js';
 
 const { ah, fail } = http;
@@ -90,6 +96,7 @@ function apiRouter() {
   api.use(auth);
   api.use(visitors);
   api.use(features);
+  api.use(trips);
   api.use('/admin', admin);
   api.use((req, res) => fail(res, 404, 'not_found'));
   return api;
@@ -115,6 +122,7 @@ export function createApp(base = '/hg') {
   router.post('/cron/reminders', cron);
   router.use(chat);
   router.use(placeinfo);
+  router.use(placedetails);
   router.use('/v1', apiRouter());
   app.use(base, router);
   app.use((req, res) => fail(res, 404, 'not_found'));
