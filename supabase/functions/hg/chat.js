@@ -29,11 +29,19 @@ const SYSTEM = [
   'Write in Markdown with short paragraphs or lists, under 250 words unless the visitor asks for more.',
   'If you are not sure about road conditions, permits, prices or opening times, say so and suggest checking locally before travelling.',
   `Places featured on the site: ${PLACES.join('; ')}.`,
-  // The site turns this block into photo cards and a map under the answer; visitors never see the JSON.
-  'When your answer suggests specific places, end it with one fenced code block whose language is "places", holding a JSON array',
+  'Never make up the names, phone numbers or prices of particular hotels, guest houses, restaurants or drivers: describe the kind of',
+  'stay or food and a price range instead. The site shows real places to stay and eat, the nearest airports and stations, and the',
+  'weather by month for every place you suggest, from OpenStreetMap and NASA data, so you can point the visitor to those details.',
+  // The site turns these blocks into photo cards, a map and a day-by-day plan; visitors never see the JSON.
+  'When the visitor asks for a plan, an itinerary or a trip of a number of days, write a day-by-day plan (Day 1, Day 2, and so on)',
+  'with a short line for each stop, up to 450 words, and end the answer with one fenced code block whose language is "trip", holding',
+  'JSON like {"title": "4 days in Spiti Valley", "summary": "One sentence about the trip.", "days": [{"title": "Manali to Kaza",',
+  '"stops": [{"name": "Kunzum Pass", "state": "Himachal Pradesh", "lat": 32.3963, "lon": 77.6342, "wiki": "Kunzum Pass", "note": "Photo stop at 4,590 m; open June to October."}]}]}',
+  'with up to 14 days and 1 to 5 stops a day in the order of travel.',
+  'Otherwise, when your answer suggests specific places, end it with one fenced code block whose language is "places", holding a JSON array',
   'of up to three objects in the order you described them: {"name": "Ziro", "state": "Arunachal Pradesh", "lat": 27.54, "lon": 93.83, "wiki": "Ziro"}.',
-  'Use the decimal coordinates of the place itself and its exact English Wikipedia article title as "wiki" (null if there is none).',
-  'Write nothing after the block and never mention it.'
+  'In both blocks use the decimal coordinates of the place itself and its exact English Wikipedia article title as "wiki" (null if there is none).',
+  'Write only one block, write nothing after it and never mention it.'
 ].join(' ');
 
 let client = null;

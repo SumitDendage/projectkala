@@ -221,6 +221,36 @@ create table if not exists hg.map_searches (
 );
 create index if not exists map_searches_created_idx on hg.map_searches (created_at desc);
 
+-- ---------- Trip plans ----------
+-- Day-by-day plans made with the consultant and saved to an account (plan: title, days, stops with
+-- coordinates and notes). share_token is set when the owner makes a share link: anyone with the link can
+-- see the plan, but not who made it.
+create table if not exists hg.trips (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null references hg.users(id) on delete cascade,
+  title        text not null check (char_length(title) between 1 and 120),
+  plan         jsonb not null,
+  share_token  text unique,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists trips_user_idx on hg.trips (user_id, created_at desc);
+
+-- ---------- Real details for places, kept for 30 days ----------
+-- Monthly weather (NASA POWER), nearby airports, stations, stays, food and sights (OpenStreetMap) and travel
+-- guide sections (Wikivoyage), so each source is asked once per place a month.
+create table if not exists hg.place_cache (
+  key         text primary key,
+  data        jsonb not null,
+  fetched_at  timestamptz not null default now()
+);
+
+-- ---------- Sign in with Google ----------
+-- google_sub: Google's id for the account. Accounts made with Google have no password until the owner
+-- chooses one with "Forgot password".
+alter table hg.users add column if not exists google_sub text unique;
+alter table hg.users alter column password_hash drop not null;
+
 -- ---------- Settings the backend keeps for itself ----------
 -- cron_token: a random value that Supabase Cron sends with the hourly reminder run, so nobody else can
 -- start it. Made once, from two random UUIDs (strong randomness built into Postgres).
@@ -247,7 +277,7 @@ on conflict (key) do nothing;
 do $$
 declare t text;
 begin
-  foreach t in array array['users','sessions','tokens','auth_attempts','visitors','visits','chats','chat_messages','place_events','saved_places','enquiries','finder_runs','gems','gem_votes','season_alerts','app_settings','map_searches'] loop
+  foreach t in array array['users','sessions','tokens','auth_attempts','visitors','visits','chats','chat_messages','place_events','saved_places','enquiries','finder_runs','gems','gem_votes','season_alerts','app_settings','map_searches','trips','place_cache'] loop
     execute format('alter table hg.%I enable row level security', t);
     -- The backend's login (hg_app, see above) may use every table, including ones added later.
     if exists (select 1 from pg_roles where rolname = 'hg_app') then

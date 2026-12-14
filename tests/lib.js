@@ -10,7 +10,7 @@ const PGURL = process.env.PGURL || 'postgres://postgres@127.0.0.1:54329/postgres
 const MAIL = process.env.MAIL_LOG || '/tmp/hg-tests/mail.log';
 
 const sql = q => execSync(`psql "${PGURL}" -Atc "${q.replace(/"/g, '\\"')}"`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-const reset = () => sql('truncate hg.users, hg.visitors, hg.auth_attempts, hg.enquiries, hg.gems, hg.season_alerts, hg.map_searches cascade');
+const reset = () => sql('truncate hg.users, hg.visitors, hg.auth_attempts, hg.enquiries, hg.gems, hg.season_alerts, hg.map_searches, hg.place_cache cascade');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const results = [];

@@ -1,6 +1,8 @@
-/* Accounts: sign up, sign in, sign out, forgot and reset password, email confirmation. */
+/* Accounts: sign up, sign in, sign out, forgot and reset password, email confirmation, sign in with Google. */
+import { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import express from 'express';
+import config from '../config.js';
 import db from '../db.js';
 import mail from '../mail.js';
 import sec from '../security.js';
@@ -77,7 +79,7 @@ async function useCode(c, userId, purpose, code) {
   return { ok: true };
 }
 
-router.get('/auth/me', (req, res) => res.json({ user: publicUser(req.user), mail: mail.configured() }));
+router.get('/auth/me', (req, res) => res.json({ user: publicUser(req.user), mail: mail.configured(), googleClientId: config.googleClientId || null }));
 
 router.post('/auth/signup', ah(async (req, res) => {
   const b = req.body || {};
@@ -111,6 +113,7 @@ router.post('/auth/signin', ah(async (req, res) => {
   if (await sec.limited([['signin-ip', v.clientIp(req), 30, 15], ['signin-email', email, 10, 15]])) return fail(res, 429, 'too_many');
   const user = await db.one(`select * from hg.users where email = $1`, [email]);
   const ok = await sec.verifyPassword(pw, user && user.password_hash);
+  if (user && !user.password_hash) return fail(res, 401, 'use_google'); // made with Google, no password yet
   if (!user || !ok) return fail(res, 401, 'invalid_credentials');
   await db.query(`update hg.users set last_login_at = now() where id = $1`, [user.id]);
   await startSession(req, res, user);
@@ -205,6 +208,79 @@ router.post('/auth/resend-verification', ah(async (req, res) => {
   if (await sec.limited([['verify-user', req.user.id, 5, 60]])) return fail(res, 429, 'too_many');
   await sendLink(req, req.user, 'verify');
   res.json({ ok: true });
+}));
+
+/* ---------- Sign in with Google (Google Identity Services) ----------
+   The page shows Google's button when GOOGLE_CLIENT_ID is set and sends the ID token Google gives it. The
+   token's signature is checked against Google's published keys, and its audience, issuer and expiry too;
+   only a Google-verified email is accepted. A Google account whose email already has an account here joins
+   that account (Google has proved the email belongs to them). */
+let googleKeys = { at: 0, ttl: 0, keys: [] };
+async function googleKey(kid) {
+  const fresh = () => Date.now() - googleKeys.at < googleKeys.ttl;
+  if (!fresh() || !googleKeys.keys.some(k => k.kid === kid)) {
+    const res = await fetch(config.googleCertsUrl, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error('Google keys: HTTP ' + res.status);
+    const age = /max-age=(\d+)/.exec(res.headers.get('cache-control') || '');
+    googleKeys = { at: Date.now(), ttl: Math.min(Number(age ? age[1] : 3600), 86400) * 1000, keys: ((await res.json()).keys || []) };
+  }
+  return googleKeys.keys.find(k => k.kid === kid) || null;
+}
+const fromB64 = s => Buffer.from(String(s), 'base64url');
+// Returns the token's claims when it is a valid Google ID token for this site, otherwise null.
+async function verifyGoogle(idToken) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) return null;
+  let header, claims;
+  try { header = JSON.parse(fromB64(parts[0]).toString('utf8')); claims = JSON.parse(fromB64(parts[1]).toString('utf8')); } catch (e) { return null; }
+  if (!header || header.alg !== 'RS256' || typeof header.kid !== 'string' || !claims) return null;
+  const jwk = await googleKey(header.kid);
+  if (!jwk || jwk.kty !== 'RSA') return null;
+  const key = await globalThis.crypto.subtle.importKey('jwk', { kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true },
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const signed = await globalThis.crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, fromB64(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+  if (!signed) return null;
+  const now = Date.now() / 1000;
+  if (!(Number(claims.exp) > now - 60) || (claims.iat && Number(claims.iat) > now + 300)) return null;
+  if (claims.iss !== 'accounts.google.com' && claims.iss !== 'https://accounts.google.com') return null;
+  if (claims.aud !== config.googleClientId) return null;
+  return claims;
+}
+
+router.post('/auth/google', ah(async (req, res) => {
+  if (!config.googleClientId) return fail(res, 503, 'google_not_configured');
+  if (await sec.limited([['google-ip', v.clientIp(req), 30, 15]])) return fail(res, 429, 'too_many');
+  let g;
+  try { g = await verifyGoogle(text((req.body || {}).credential, 8192)); } catch (e) {
+    console.error('Google sign-in: could not check the token:', e.message);
+    return fail(res, 502, 'google_unavailable');
+  }
+  if (!g) return fail(res, 401, 'invalid_google_token');
+  const email = normEmail(g.email), sub = text(String(g.sub || ''), 255);
+  if (!sub || !validEmail(email) || (g.email_verified !== true && g.email_verified !== 'true')) return fail(res, 401, 'google_email_unverified');
+  let user = await db.one(`select * from hg.users where google_sub = $1`, [sub]);
+  if (!user) {
+    user = await db.one(
+      `update hg.users set google_sub = $2, email_verified_at = coalesce(email_verified_at, now())
+       where email = $1 and google_sub is null returning *`, [email, sub]);
+  }
+  let created = false;
+  if (!user) {
+    const name = text(g.name, 100) || text(g.given_name, 100) || email.split('@')[0].slice(0, 100);
+    try {
+      user = await db.one(
+        `insert into hg.users (name, email, password_hash, email_verified_at, google_sub, last_login_at)
+         values ($1, $2, null, now(), $3, now()) returning *`, [name, email, sub]);
+      created = true;
+    } catch (e) {
+      if (e.code === '23505') return fail(res, 409, 'email_in_use'); // that email is joined to another Google account
+      throw e;
+    }
+  } else {
+    user = await db.one(`update hg.users set last_login_at = now() where id = $1 returning *`, [user.id]);
+  }
+  await startSession(req, res, user);
+  res.status(created ? 201 : 200).json({ user: publicUser(user), created, token: res.locals.token });
 }));
 
 export default router;

@@ -23,6 +23,10 @@ export default {
   siteUrl: String(env.SITE_URL || '').replace(/\/+$/, ''),
   // Extra sites allowed to call the API (comma separated), e.g. https://www.yourdomain.com.
   allowedOrigins: list(env.ALLOWED_ORIGINS),
+  // Google Cloud → APIs & Services → Credentials → OAuth client ID (Web application). Turns on "Continue with
+  // Google". It is a public id, not a secret. GOOGLE_CERTS_URL is only for local tests.
+  googleClientId: String(env.GOOGLE_CLIENT_ID || '').trim(),
+  googleCertsUrl: env.GOOGLE_CERTS_URL || 'https://www.googleapis.com/oauth2/v3/certs',
   // Local tests only: lets the reminder job run "as if" on another date.
   testClock: env.ALLOW_TEST_CLOCK === '1'
 };
